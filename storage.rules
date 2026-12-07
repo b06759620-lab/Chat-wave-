@@ -1,0 +1,16 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /chatMedia/{conversationId}/{userId}/{fileName} {
+      function member() {
+        return request.auth != null
+          && request.auth.uid in firestore.get(/databases/(default)/documents/conversations/$(conversationId)).data.members;
+      }
+      allow read: if member();
+      allow write: if member()
+        && request.auth.uid == userId
+        && request.resource.size < 12 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*|audio/.*');
+    }
+  }
+}

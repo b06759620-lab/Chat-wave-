@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#176b87">
+  <meta name="description" content="ChatWave — connect, chat and share.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <title>ChatWave</title>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="ChatWave home"><span class="brand-icon">◉</span> ChatWave</a>
+    <div class="top-actions">
+      <span id="connectionState" class="connection">Demo mode</span>
+      <button id="installBtn" class="small-button" hidden>Install</button>
+      <button id="logoutBtn" class="small-button" hidden>Log out</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="authView" class="auth-layout">
+      <div class="hero">
+        <p class="eyebrow">CONNECT · CHAT · SHARE</p>
+        <h1>Your conversations,<br><span>all in one place.</span></h1>
+        <p>Send messages, share photos and record voice notes with ChatWave.</p>
+        <div class="feature-pills"><span>✉ Private chats</span><span>▧ Photo sharing</span><span>♫ Voice notes</span></div>
+      </div>
+      <div class="panel auth-panel">
+        <div class="tabs">
+          <button id="loginTab" class="tab active">Log in</button>
+          <button id="registerTab" class="tab">Create account</button>
+        </div>
+        <form id="authForm">
+          <label id="nameLabel" hidden>Display name<input id="displayName" autocomplete="name" maxlength="40" placeholder="Your name"></label>
+          <label>Email address<input id="email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+          <label>Password<input id="password" type="password" autocomplete="current-password" minlength="6" required placeholder="At least 6 characters"></label>
+          <button id="authSubmit" class="primary full" type="submit">Log in</button>
+        </form>
+        <p id="authMessage" class="message" role="status">Demo mode lets you explore this website on this device.</p>
+        <p class="fineprint">Use an account you control. Never share your password.</p>
+      </div>
+    </section>
+
+    <section id="appView" class="app-layout" hidden>
+      <aside class="panel sidebar">
+        <div class="profile-row">
+          <div id="avatar" class="avatar">C</div>
+          <div class="profile-copy"><strong id="profileName">ChatWave user</strong><small id="profileEmail"></small><small id="profileUid"></small></div>
+        </div>
+        <h2>Your chats</h2>
+        <div id="chatList" class="chat-list"><p class="empty">No conversations yet.</p></div>
+        <div class="add-friend">
+          <h3>Start a private chat</h3>
+          <p>Ask your friend to share their ChatWave account UID.</p>
+          <form id="startChatForm">
+            <input id="friendEmail" type="text" required placeholder="Paste friend account UID">
+            <button class="primary full" type="submit">Find and chat</button>
+          </form>
+          <p id="friendMessage" class="message"></p>
+        </div>
+      </aside>
+
+      <section class="panel conversation">
+        <div id="welcomeState" class="welcome">
+          <div class="welcome-icon">◉</div>
+          <h2>Welcome to ChatWave</h2>
+          <p>Choose a conversation or start a new private chat.</p>
+        </div>
+        <div id="conversationView" class="conversation-inner" hidden>
+          <div class="conversation-header">
+            <div class="avatar" id="chatAvatar">?</div>
+            <div><strong id="chatTitle">Conversation</strong><small id="chatSubtitle">Private conversation</small></div>
+          </div>
+          <div id="messages" class="messages" aria-live="polite"></div>
+          <div id="recordingNotice" class="recording-notice" hidden>Recording voice note… Tap Stop to finish.</div>
+          <form id="composer" class="composer">
+            <label class="attach-button" title="Share a photo">▧<input id="photoInput" type="file" accept="image/*" hidden></label>
+            <button id="recordBtn" type="button" class="attach-button" title="Record voice note">♫</button>
+            <input id="messageInput" maxlength="3000" placeholder="Write a message…" autocomplete="off">
+            <button class="send-button" type="submit" aria-label="Send message">➤</button>
+          </form>
+          <p class="composer-hint">Be kind. Only share photos and recordings you have permission to send.</p>
+        </div>
+      </section>
+    </section>
+  </main>
+  <footer>ChatWave · A messaging project</footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    match /users/{uid} {
+      allow create: if signedIn() && request.auth.uid == uid;
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow update: if signedIn() && request.auth.uid == uid;
+      allow delete: if false;
+    }
+    match /conversations/{conversationId} {
+      function member() {
+        return signedIn() && request.auth.uid in resource.data.members;
+      }
+      allow create: if signedIn()
+        && request.resource.data.members is list
+        && request.auth.uid in request.resource.data.members
+        && request.resource.data.members.size() == 2;
+      allow read: if member();
+      allow update: if member()
+        && request.resource.data.members == resource.data.members;
+      allow delete: if false;
+      match /messages/{messageId} {
+        function isMember() {
+          return signedIn() &&
+            request.auth.uid in get(/databases/$(database)/documents/conversations/$(conversationId)).data.members;
+        }
+        allow read: if isMember();
+        allow create: if isMember()
+          && request.resource.data.senderId == request.auth.uid
+          && request.resource.data.type in ['text','photo','voice'];
+        allow update, delete: if false;
+      }
+    }
+  }
+}

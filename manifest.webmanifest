@@ -1,0 +1,13 @@
+{
+  "name": "ChatWave",
+  "short_name": "ChatWave",
+  "description": "Connect, chat and share with ChatWave.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f8fa",
+  "theme_color": "#176b87",
+  "icons": [
+    {"src":"assets/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}
