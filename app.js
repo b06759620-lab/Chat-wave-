@@ -13,12 +13,12 @@ import {
 
 // Add your Firebase web-app settings here to enable real accounts and cross-device chat.
 const firebaseConfig = {
-  apiKey: "PASTE_YOUR_API_KEY",
-  authDomain: "PASTE_YOUR_PROJECT.firebaseapp.com",
-  projectId: "PASTE_YOUR_PROJECT_ID",
-  storageBucket: "PASTE_YOUR_STORAGE_BUCKET",
-  messagingSenderId: "PASTE_YOUR_SENDER_ID",
-  appId: "PASTE_YOUR_APP_ID"
+  apiKey: "AIzaSyCVLyLk0POqtvMdfAb1fq4mtpBIOjb4Msk",
+  authDomain: "chatwave-b9e9d.firebaseapp.com",
+  projectId: "chatwave-b9e9d",
+  storageBucket: "chatwave-b9e9d.firebasestorage.app",
+  messagingSenderId: "626020027248",
+  appId: "G-9Q7VQQDJY0"
 };
 const configured = !Object.values(firebaseConfig).some(v => v.startsWith("PASTE_"));
 let auth, db, storage;
