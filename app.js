@@ -142,6 +142,8 @@ function watchChats() {
 }
 
 function openChat(chat) {
+
+function openChat(chat) {
   activeChat = chat;
   $("welcomeState").hidden = true;
   $("conversationView").hidden = false;
@@ -199,7 +201,6 @@ function openChat(chat) {
     renderMessages(demo.messages[chat.id] || []);
   }
 }
-
   if (configured) {
     const q = query(collection(db,"conversations",chat.id,"messages"), orderBy("createdAt","asc"));
     unsubscribeMessages = onSnapshot(q, snap => renderMessages(snap.docs.map(d => ({id:d.id,...d.data()}))));
