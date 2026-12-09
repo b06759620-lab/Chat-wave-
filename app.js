@@ -201,30 +201,65 @@ function openChat(chat) {
     unsubscribeMessages = onSnapshot(q, snap => renderMessages(snap.docs.map(d => ({id:d.id,...d.data()}))));
   } else renderMessages(demo.messages[chat.id] || []);
 }
+
 function renderMessages(items) {
-  const box = $("messages"); box.replaceChildren();
+  const box = $("messages");
+  box.replaceChildren();
+
   items.forEach(m => {
-    const bubble = document.createElement("div"); bubble.className = "bubble" + (m.senderId === user.uid ? " mine" : "");
-    if (m.type === "text") bubble.append(document.createTextNode(m.text || ""));
-    if (m.type === "photo") { const img = document.createElement("img"); img.src = m.url; img.alt = "Shared photo"; bubble.append(img); }
-    if (m.type === "voice") { const audio = document.createElement("audio"); audio.controls = true; audio.src = m.url; bubble.append(audio); }
-    const time = document.createElement("small");
-    time.textContent = m.createdAt?.toDate ? m.createdAt.toDate().toLocaleString() : "Just now";
-    bubble.append(time); box.append(bubble);
+    const mine = m.senderId === user.uid;
+
+    const bubble = document.createElement("div");
+    bubble.className = "bubble" + (mine ? " mine" : "");
+
+    if (m.type === "text") {
+      bubble.append(document.createTextNode(m.text || ""));
+    }
+
+    if (m.type === "photo") {
+      const img = document.createElement("img");
+      img.src = m.url;
+      img.alt = "Shared photo";
+      bubble.append(img);
+    }
+
+    if (m.type === "voice") {
+      const audio = document.createElement("audio");
+      audio.controls = true;
+      audio.src = m.url;
+      bubble.append(audio);
+    }
+
+    const footer = document.createElement("small");
+
+    const time = m.createdAt?.toDate
+      ? m.createdAt.toDate().toLocaleTimeString()
+      : "Just now";
+
+    footer.textContent = time;
+
+    if (mine) {
+      const checks = document.createElement("span");
+
+      const delivered = Array.isArray(m.deliveredTo) &&
+        m.deliveredTo.includes(activeChat.friendUid);
+
+      const read = Array.isArray(m.readBy) &&
+        m.readBy.includes(activeChat.friendUid);
+
+      checks.textContent = read ? " ✓✓" : delivered ? " ✓✓" : " ✓";
+      checks.style.color = read ? "#34B7F1" : "inherit";
+
+      footer.append(checks);
+    }
+
+    bubble.append(footer);
+    box.append(bubble);
   });
+
   box.scrollTop = box.scrollHeight;
 }
-async function sendMessage(message) {
-  if (!activeChat) return;
-  if (configured) await addDoc(collection(db,"conversations",activeChat.id,"messages"), {
-    senderId:user.uid, type:"text", text:message, createdAt:serverTimestamp()
-  });
-  else {
-    demo.messages[activeChat.id] ||= [];
-    demo.messages[activeChat.id].push({ senderId:user.uid, type:"text", text:message });
-    renderMessages(demo.messages[activeChat.id]);
-  }
-}
+
 $("composer").addEventListener("submit", async e => {
   e.preventDefault(); const text = $("messageInput").value.trim();
   if (!text) return;
