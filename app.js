@@ -147,7 +147,38 @@ function openChat(chat) {
   $("chatSubtitle").textContent = "Private conversation";
   $("chatAvatar").textContent = (chat.friendName || "?")[0].toUpperCase();
   renderChats();
-  if (unsubscribeMessages) unsubscribeMessages();
+  if unsubscribeMessages = onSnapshot(q, snap => {
+  const items = snap.docs.map(d => ({id:d.id, ...d.data()}));
+  renderMessages(items);
+
+  snap.docs.forEach(async d => {
+    const m = d.data();
+
+    if (m.senderId === user.uid) return;
+
+    const delivered = Array.isArray(m.deliveredTo) &&
+      m.deliveredTo.includes(user.uid);
+
+    const read = Array.isArray(m.readBy) &&
+      m.readBy.includes(user.uid);
+
+    if (delivered && read) return;
+
+    const changes = {};
+
+    if (!delivered) changes.deliveredTo = arrayUnion(user.uid);
+    if (!read) changes.readBy = arrayUnion(user.uid);
+
+    try {
+      await updateDoc(
+        doc(db, "conversations", activeChat.id, "messages", d.id),
+        changes
+      );
+    } catch (err) {
+      console.error("Message status update failed:", err);
+    }
+  });
+});
   if (configured) {
     const q = query(collection(db,"conversations",chat.id,"messages"), orderBy("createdAt","asc"));
     unsubscribeMessages = onSnapshot(q, snap => renderMessages(snap.docs.map(d => ({id:d.id,...d.data()}))));
