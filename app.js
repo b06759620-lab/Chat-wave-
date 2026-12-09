@@ -5,8 +5,9 @@ import {
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 import {
   getFirestore, doc, setDoc, getDoc, collection, addDoc, query, where,
-  orderBy, onSnapshot, serverTimestamp, getDocs
-  upda teDoc
+  orderBy, onSnapshot, serverTimestamp, getDocs, updateDoc, arrayUnion
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 import {
   getStorage, ref, uploadBytes, getDownloadURL
