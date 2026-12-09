@@ -140,45 +140,66 @@ function watchChats() {
     renderChats(snap.docs.map(d => ({ id:d.id, ...d.data() })));
   }, err => showMessage("friendMessage", err.message, true));
 }
+
 function openChat(chat) {
   activeChat = chat;
-  $("welcomeState").hidden = true; $("conversationView").hidden = false;
+  $("welcomeState").hidden = true;
+  $("conversationView").hidden = false;
   $("chatTitle").textContent = chat.friendName;
   $("chatSubtitle").textContent = "Private conversation";
   $("chatAvatar").textContent = (chat.friendName || "?")[0].toUpperCase();
+
   renderChats();
-  if unsubscribeMessages = onSnapshot(q, snap => {
-  const items = snap.docs.map(d => ({id:d.id, ...d.data()}));
-  renderMessages(items);
 
-  snap.docs.forEach(async d => {
-    const m = d.data();
+  if (unsubscribeMessages) unsubscribeMessages();
 
-    if (m.senderId === user.uid) return;
+  if (configured) {
+    const q = query(
+      collection(db, "conversations", chat.id, "messages"),
+      orderBy("createdAt", "asc")
+    );
 
-    const delivered = Array.isArray(m.deliveredTo) &&
-      m.deliveredTo.includes(user.uid);
+    unsubscribeMessages = onSnapshot(q, snap => {
+      const items = snap.docs.map(d => ({
+        id: d.id,
+        ...d.data()
+      }));
 
-    const read = Array.isArray(m.readBy) &&
-      m.readBy.includes(user.uid);
+      renderMessages(items);
 
-    if (delivered && read) return;
+      snap.docs.forEach(async d => {
+        const m = d.data();
 
-    const changes = {};
+        if (m.senderId === user.uid) return;
 
-    if (!delivered) changes.deliveredTo = arrayUnion(user.uid);
-    if (!read) changes.readBy = arrayUnion(user.uid);
+        const delivered = Array.isArray(m.deliveredTo) &&
+          m.deliveredTo.includes(user.uid);
 
-    try {
-      await updateDoc(
-        doc(db, "conversations", activeChat.id, "messages", d.id),
-        changes
-      );
-    } catch (err) {
-      console.error("Message status update failed:", err);
-    }
-  });
-});
+        const read = Array.isArray(m.readBy) &&
+          m.readBy.includes(user.uid);
+
+        if (delivered && read) return;
+
+        const changes = {};
+
+        if (!delivered) changes.deliveredTo = arrayUnion(user.uid);
+        if (!read) changes.readBy = arrayUnion(user.uid);
+
+        try {
+          await updateDoc(
+            doc(db, "conversations", chat.id, "messages", d.id),
+            changes
+          );
+        } catch (err) {
+          console.error("Message status update failed:", err);
+        }
+      });
+    });
+  } else {
+    renderMessages(demo.messages[chat.id] || []);
+  }
+}
+
   if (configured) {
     const q = query(collection(db,"conversations",chat.id,"messages"), orderBy("createdAt","asc"));
     unsubscribeMessages = onSnapshot(q, snap => renderMessages(snap.docs.map(d => ({id:d.id,...d.data()}))));
