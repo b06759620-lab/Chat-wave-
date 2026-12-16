@@ -8,7 +8,7 @@ import {
   orderBy, onSnapshot, serverTimestamp, getDocs, updateDoc, arrayUnion
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
-} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+}
 import {
   getStorage, ref, uploadBytes, getDownloadURL
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-storage.js";
