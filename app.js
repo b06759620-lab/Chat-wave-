@@ -141,6 +141,7 @@ function watchChats() {
   }, err => showMessage("friendMessage", err.message, true));
 }
 
+
 function openChat(chat) {
   activeChat = chat;
   $("welcomeState").hidden = true;
@@ -169,16 +170,19 @@ function openChat(chat) {
 
       snap.docs.forEach(async d => {
         const m = d.data();
+
         if (m.senderId === user.uid) return;
 
         const delivered = Array.isArray(m.deliveredTo) &&
           m.deliveredTo.includes(user.uid);
+
         const read = Array.isArray(m.readBy) &&
           m.readBy.includes(user.uid);
 
         if (delivered && read) return;
 
         const changes = {};
+
         if (!delivered) changes.deliveredTo = arrayUnion(user.uid);
         if (!read) changes.readBy = arrayUnion(user.uid);
 
@@ -195,11 +199,6 @@ function openChat(chat) {
   } else {
     renderMessages(demo.messages[chat.id] || []);
   }
-
-  if (configured) {
-    const q = query(collection(db,"conversations",chat.id,"messages"), orderBy("createdAt","asc"));
-    unsubscribeMessages = onSnapshot(q, snap => renderMessages(snap.docs.map(d => ({id:d.id,...d.data()}))));
-  } else renderMessages(demo.messages[chat.id] || []);
 }
 
 function renderMessages(items) {
